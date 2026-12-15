@@ -1,10 +1,13 @@
 'use client';
 
+import { ChevronDown } from 'lucide-react';
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
 import type { ReactNode } from 'react';
+import { FLOATING_CLASS } from './floatingClass.js';
+import { FOCUS_CLASS } from './focusClass.js';
 import { joinClasses } from './joinClasses.js';
-import { IDLE_LINK_CLASS } from './linkClass.js';
+import { CURRENT_LINK_CLASS, IDLE_LINK_CLASS } from './linkClass.js';
 import { currentNavHref } from './navHref.js';
 
 export interface NavItem {
@@ -19,8 +22,9 @@ export interface NavProps {
 	actions?: ReactNode;
 }
 
-const LINK_CLASS = 'block rounded-md px-2.5 py-1 text-sm';
-const CURRENT_LINK_CLASS = 'bg-accent-soft text-accent-ink';
+const LINK_CLASS = 'flex min-h-8 items-center gap-1 rounded-md px-2.5 text-sm transition-colors';
+const MENU_CLASS =
+	'invisible absolute top-full left-0 z-10 mt-1 min-w-40 rounded-[0.625rem] p-1 before:absolute before:inset-x-0 before:-top-1 before:h-1 group-focus-within:visible group-hover:visible';
 
 const flattenNavItems = (items: readonly NavItem[]): NavItem[] =>
 	items.flatMap((item) => [item, ...flattenNavItems(item.children ?? [])]);
@@ -35,9 +39,10 @@ export const Nav = ({ brand, items, actions }: NavProps) => {
 			<Link
 				href={item.href}
 				aria-current={isCurrent ? 'page' : undefined}
-				className={joinClasses(LINK_CLASS, isCurrent ? CURRENT_LINK_CLASS : IDLE_LINK_CLASS)}
+				className={joinClasses(LINK_CLASS, FOCUS_CLASS, isCurrent ? CURRENT_LINK_CLASS : IDLE_LINK_CLASS)}
 			>
 				{item.label}
+				{item.children !== undefined && <ChevronDown aria-hidden className="size-3.5" />}
 			</Link>
 		);
 	};
@@ -50,7 +55,7 @@ export const Nav = ({ brand, items, actions }: NavProps) => {
 					<li key={item.href} className="group relative">
 						{renderLink(item)}
 						{item.children !== undefined && (
-							<ul className="invisible absolute top-full left-0 z-10 min-w-40 rounded-md border border-border bg-surface p-1 group-focus-within:visible group-hover:visible">
+							<ul className={joinClasses(MENU_CLASS, FLOATING_CLASS)}>
 								{item.children.map((child) => (
 									<li key={child.href}>{renderLink(child)}</li>
 								))}

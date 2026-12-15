@@ -66,6 +66,17 @@ describe('Modal', () => {
 		expect(onClose).toHaveBeenCalledTimes(0);
 	});
 
+	it('centers the dialog over a black backdrop', () => {
+		render(
+			<Modal open onClose={vi.fn()} title="Settings">
+				body
+			</Modal>,
+		);
+		expect(screen.getByRole('dialog', { hidden: true }).className).toBe(
+			'm-auto min-w-[min(20rem,calc(100%-2rem))] rounded-xl p-0 transition-[opacity,translate] duration-200 backdrop:bg-black/50 starting:open:opacity-0 motion-safe:starting:open:translate-y-2 border border-border bg-surface text-foreground shadow-[0_16px_40px_-12px_oklch(0.15_0.03_258/0.45)]',
+		);
+	});
+
 	it('labels the dialog with its title', () => {
 		render(
 			<Modal open onClose={vi.fn()} title="Settings">

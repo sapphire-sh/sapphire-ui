@@ -16,7 +16,9 @@ describe('DataTable', () => {
 			</DataTable>,
 		);
 		const table = screen.getByRole('table');
-		expect(table.className).toBe('border-collapse text-foreground tabular-nums w-auto');
-		expect(table.parentElement?.className).toBe('overflow-x-auto rounded-lg border border-border');
+		expect(table.className).toBe(
+			'border-collapse text-sm text-foreground tabular-nums [:where(&_th)]:text-left [:where(&_th)]:text-xs [:where(&_th)]:font-medium [:where(&_th)]:text-muted w-auto',
+		);
+		expect(table.parentElement?.className).toBe('overflow-x-auto rounded-[0.625rem] border border-border bg-surface');
 	});
 });

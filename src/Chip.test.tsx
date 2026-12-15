@@ -43,10 +43,10 @@ describe('Chip', () => {
 			</>,
 		);
 		expect(screen.getByRole('button', { name: 'Open' }).className).toBe(
-			'rounded-full border px-2.5 py-0.5 text-xs bg-accent-soft text-accent-ink border-transparent',
+			'min-h-7 cursor-pointer rounded-full border px-3 text-[0.8125rem] transition-colors outline-offset-2 focus-visible:outline-2 focus-visible:outline-accent bg-accent-soft text-accent-ink border-transparent font-medium',
 		);
 		expect(screen.getByRole('button', { name: 'Closed' }).className).toBe(
-			'rounded-full border px-2.5 py-0.5 text-xs bg-transparent text-muted border-border',
+			'min-h-7 cursor-pointer rounded-full border px-3 text-[0.8125rem] transition-colors outline-offset-2 focus-visible:outline-2 focus-visible:outline-accent bg-transparent text-muted border-border hover:text-foreground hover:border-faint',
 		);
 	});
 });
