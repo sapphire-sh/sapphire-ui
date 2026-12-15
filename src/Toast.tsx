@@ -1,7 +1,11 @@
 'use client';
 
+import type { LucideIcon } from 'lucide-react';
+import { CircleAlert, CircleCheck } from 'lucide-react';
 import type { ReactNode } from 'react';
 import { createContext, useCallback, useContext, useEffect, useMemo, useRef, useState } from 'react';
+import { FLOATING_CLASS } from './floatingClass.js';
+import { joinClasses } from './joinClasses.js';
 
 export type ToastTone = 'success' | 'error';
 
@@ -24,10 +28,18 @@ export interface ToastProviderProps {
 
 const TOAST_DURATION_MS = 3500;
 
-const TONE_DOT_CLASS: Record<ToastTone, string> = {
-	success: 'bg-success',
-	error: 'bg-danger',
+interface ToneMark {
+	icon: LucideIcon;
+	colorClass: string;
+}
+
+const TONE_MARKS: Record<ToastTone, ToneMark> = {
+	success: { icon: CircleCheck, colorClass: 'text-success' },
+	error: { icon: CircleAlert, colorClass: 'text-danger' },
 };
+
+const TOAST_CLASS =
+	'flex items-center gap-2 rounded-lg py-2.5 pr-3.5 pl-3 text-sm transition-[opacity,translate] duration-200 starting:opacity-0 motion-safe:starting:translate-y-2';
 
 const ToastContext = createContext<ToastContextValue | null>(null);
 
@@ -62,15 +74,15 @@ export const ToastProvider = ({ children }: ToastProviderProps) => {
 		<ToastContext value={value}>
 			{children}
 			<div role="status" className="fixed right-4 bottom-4 z-50 flex flex-col gap-2">
-				{toasts.map((toast) => (
-					<div
-						key={toast.id}
-						className="flex items-center gap-2 rounded-md border border-border bg-surface px-3 py-2 text-sm text-foreground"
-					>
-						<span aria-hidden className={`size-2 rounded-full ${TONE_DOT_CLASS[toast.tone]}`} />
-						{toast.message}
-					</div>
-				))}
+				{toasts.map(({ id, message, tone }) => {
+					const { icon: Icon, colorClass } = TONE_MARKS[tone];
+					return (
+						<div key={id} className={joinClasses(TOAST_CLASS, FLOATING_CLASS)}>
+							<Icon aria-hidden className={joinClasses('size-4 shrink-0', colorClass)} />
+							{message}
+						</div>
+					);
+				})}
 			</div>
 		</ToastContext>
 	);

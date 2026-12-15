@@ -1,14 +1,19 @@
 import { act, cleanup, fireEvent, render, screen } from '@testing-library/react';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
+import type { ToastTone } from './Toast.js';
 import { ToastProvider, useToast } from './Toast.js';
 
-const ShowButton = () => {
+interface ShowButtonProps {
+	tone?: ToastTone;
+}
+
+const ShowButton = ({ tone = 'success' }: ShowButtonProps) => {
 	const { show } = useToast();
 	return (
 		<button
 			type="button"
 			onClick={() => {
-				show({ message: 'Saved', tone: 'success' });
+				show({ message: 'Saved', tone });
 			}}
 		>
 			show
@@ -34,6 +39,19 @@ describe('Toast', () => {
 		);
 		fireEvent.click(screen.getByRole('button', { name: 'show' }));
 		expect(screen.getByRole('status').textContent).toBe('Saved');
+	});
+
+	it.each<[ToastTone, string]>([
+		['success', 'lucide-circle-check'],
+		['error', 'lucide-circle-alert'],
+	])('draws the %s tone as the %s icon', (tone, iconClass) => {
+		render(
+			<ToastProvider>
+				<ShowButton tone={tone} />
+			</ToastProvider>,
+		);
+		fireEvent.click(screen.getByRole('button', { name: 'show' }));
+		expect(screen.getByRole('status').querySelectorAll(`svg.${iconClass}`)).toHaveLength(1);
 	});
 
 	it('removes a toast after 3500ms', () => {

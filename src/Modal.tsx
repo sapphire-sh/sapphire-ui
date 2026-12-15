@@ -2,6 +2,8 @@
 
 import type { ReactNode } from 'react';
 import { useEffect, useId, useRef } from 'react';
+import { FLOATING_CLASS } from './floatingClass.js';
+import { joinClasses } from './joinClasses.js';
 
 export interface ModalProps {
 	open: boolean;
@@ -9,6 +11,9 @@ export interface ModalProps {
 	title: string;
 	children: ReactNode;
 }
+
+const DIALOG_CLASS =
+	'm-auto min-w-[min(20rem,calc(100%-2rem))] rounded-xl p-0 transition-[opacity,translate] duration-200 backdrop:bg-black/50 starting:open:opacity-0 motion-safe:starting:open:translate-y-2';
 
 export const Modal = ({ open, onClose, title, children }: ModalProps) => {
 	const dialogRef = useRef<HTMLDialogElement>(null);
@@ -47,9 +52,9 @@ export const Modal = ({ open, onClose, title, children }: ModalProps) => {
 					onClose();
 				}
 			}}
-			className="rounded-lg border border-border bg-surface p-0 text-foreground backdrop:bg-foreground/40"
+			className={joinClasses(DIALOG_CLASS, FLOATING_CLASS)}
 		>
-			<div className="p-4">
+			<div className="p-5">
 				<h2 id={titleId} className="mb-3 text-base font-semibold">
 					{title}
 				</h2>

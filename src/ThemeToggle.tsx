@@ -43,6 +43,7 @@ export const ThemeToggle = () => {
 	return (
 		<Button
 			variant="ghost"
+			className="w-8 px-0!"
 			aria-label="Dark mode"
 			aria-pressed={scheme === 'dark'}
 			onClick={() => {

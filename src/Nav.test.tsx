@@ -28,6 +28,24 @@ describe('Nav', () => {
 		expect(screen.getByRole('navigation').contains(screen.getByRole('button', { name: 'Action' }))).toBe(true);
 	});
 
+	it('draws a chevron only on an item holding children', () => {
+		render(
+			<Nav
+				brand="sapphire"
+				items={[
+					{ href: '/', label: 'Home' },
+					{ href: '/posts', label: 'Posts', children: [{ href: '/posts/drafts', label: 'Drafts' }] },
+				]}
+			/>,
+		);
+		const links = screen.getAllByRole('link');
+		expect(links.map((link) => [link.textContent, link.querySelectorAll('svg').length])).toEqual([
+			['Home', 0],
+			['Posts', 1],
+			['Drafts', 0],
+		]);
+	});
+
 	it('joins the current or idle link class onto the link class', () => {
 		render(
 			<Nav
@@ -39,10 +57,10 @@ describe('Nav', () => {
 			/>,
 		);
 		expect(screen.getByRole('link', { name: 'Posts' }).className).toBe(
-			'block rounded-md px-2.5 py-1 text-sm bg-accent-soft text-accent-ink',
+			'flex min-h-8 items-center gap-1 rounded-md px-2.5 text-sm transition-colors outline-offset-2 focus-visible:outline-2 focus-visible:outline-accent bg-accent-soft text-accent-ink font-medium',
 		);
 		expect(screen.getByRole('link', { name: 'Home' }).className).toBe(
-			'block rounded-md px-2.5 py-1 text-sm text-muted hover:text-foreground',
+			'flex min-h-8 items-center gap-1 rounded-md px-2.5 text-sm transition-colors outline-offset-2 focus-visible:outline-2 focus-visible:outline-accent text-muted hover:bg-raised hover:text-foreground',
 		);
 	});
 });

@@ -9,6 +9,6 @@ describe('EmptyState', () => {
 		render(<EmptyState>No rows</EmptyState>);
 		const paragraph = screen.getByText('No rows');
 		expect(paragraph.tagName).toBe('P');
-		expect(paragraph.className).toBe('text-sm text-muted');
+		expect(paragraph.className).toBe('py-8 text-center text-sm text-muted');
 	});
 });
