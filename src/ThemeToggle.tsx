@@ -8,6 +8,10 @@ import { THEME_STORAGE_KEY } from './themeScript.js';
 
 export type ColorScheme = 'light' | 'dark';
 
+export interface ThemeToggleProps {
+	label?: string;
+}
+
 const DARK_QUERY = '(prefers-color-scheme: dark)';
 
 const subscribe = (onChange: () => void) => {
@@ -53,7 +57,7 @@ const toggleScheme = () => {
 	}
 };
 
-export const ThemeToggle = () => {
+export const ThemeToggle = ({ label = 'Dark mode' }: ThemeToggleProps) => {
 	const scheme = useSyncExternalStore(subscribe, getSnapshot, getServerSnapshot);
 	const Icon = scheme === 'dark' ? Sun : Moon;
 
@@ -61,7 +65,7 @@ export const ThemeToggle = () => {
 		<Button
 			variant="ghost"
 			className="w-8 px-0!"
-			aria-label="Dark mode"
+			aria-label={label}
 			aria-pressed={scheme === 'dark'}
 			onClick={toggleScheme}
 		>

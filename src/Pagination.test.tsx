@@ -22,6 +22,24 @@ describe('Pagination', () => {
 		]);
 	});
 
+	it('replaces the labels it receives and keeps the default for the others', () => {
+		render(
+			<Pagination
+				page={15}
+				totalPages={30}
+				hrefForPage={(page) => `/posts?page=${page}`}
+				labels={{ navigation: 'Post pages', previous: 'Newer posts' }}
+			/>,
+		);
+		expect(screen.getByRole('navigation').getAttribute('aria-label')).toBe('Post pages');
+		expect(
+			screen
+				.getAllByRole('link')
+				.map((link) => link.getAttribute('aria-label'))
+				.filter((label) => label !== null),
+		).toEqual(['First page', 'Back 10 pages', 'Newer posts', 'Next page', 'Forward 10 pages', 'Last page']);
+	});
+
 	it('joins the current or idle class onto the item class', () => {
 		render(<Pagination page={15} totalPages={30} hrefForPage={(page) => `/posts?page=${page}`} />);
 		expect(screen.getByRole('link', { name: '15' }).className).toBe(

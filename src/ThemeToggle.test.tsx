@@ -91,6 +91,11 @@ describe('ThemeToggle', () => {
 		expect(document.documentElement.dataset.theme).toBe('light');
 	});
 
+	it('names the button with label', () => {
+		render(<ThemeToggle label="Night mode" />);
+		expect(screen.getByRole('button').getAttribute('aria-label')).toBe('Night mode');
+	});
+
 	it('sets data-theme when localStorage throws', () => {
 		const storage = vi.spyOn(window, 'localStorage', 'get').mockImplementation(() => {
 			throw new DOMException('denied', 'SecurityError');

@@ -12,31 +12,41 @@ import { CURRENT_LINK_CLASS, IDLE_LINK_CLASS } from './linkClass.js';
 import type { PaginationTargetKind } from './paginationTargets.js';
 import { paginationTargets } from './paginationTargets.js';
 
+type MoveTargetKind = Exclude<PaginationTargetKind, 'page'>;
+
+export type PaginationLabels = Record<MoveTargetKind | 'navigation', string>;
+
 export interface PaginationProps {
 	page: number;
 	totalPages: number;
 	hrefForPage: (page: number) => string;
+	labels?: Partial<PaginationLabels>;
 }
 
-interface MoveTarget {
-	icon: LucideIcon;
-	label: string;
-}
+const MOVE_ICONS: Record<MoveTargetKind, LucideIcon> = {
+	first: ChevronFirst,
+	jumpBack: ChevronsLeft,
+	previous: ChevronLeft,
+	next: ChevronRight,
+	jumpForward: ChevronsRight,
+	last: ChevronLast,
+};
 
-const MOVE_TARGETS: Record<Exclude<PaginationTargetKind, 'page'>, MoveTarget> = {
-	first: { icon: ChevronFirst, label: 'First page' },
-	jumpBack: { icon: ChevronsLeft, label: 'Back 10 pages' },
-	previous: { icon: ChevronLeft, label: 'Previous page' },
-	next: { icon: ChevronRight, label: 'Next page' },
-	jumpForward: { icon: ChevronsRight, label: 'Forward 10 pages' },
-	last: { icon: ChevronLast, label: 'Last page' },
+const DEFAULT_LABELS: PaginationLabels = {
+	navigation: 'Pagination',
+	first: 'First page',
+	jumpBack: 'Back 10 pages',
+	previous: 'Previous page',
+	next: 'Next page',
+	jumpForward: 'Forward 10 pages',
+	last: 'Last page',
 };
 
 const ITEM_CLASS =
 	'flex h-8 min-w-8 items-center justify-center rounded-md px-2 text-sm tabular-nums transition-colors';
 
-export const Pagination = ({ page, totalPages, hrefForPage }: PaginationProps) => (
-	<nav aria-label="Pagination">
+export const Pagination = ({ page, totalPages, hrefForPage, labels }: PaginationProps) => (
+	<nav aria-label={labels?.navigation ?? DEFAULT_LABELS.navigation}>
 		<ul className="flex items-center gap-1">
 			{paginationTargets(page, totalPages).map(({ kind, page: target }) => {
 				if (kind === 'page') {
@@ -53,12 +63,12 @@ export const Pagination = ({ page, totalPages, hrefForPage }: PaginationProps) =
 						</li>
 					);
 				}
-				const { icon: Icon, label } = MOVE_TARGETS[kind];
+				const Icon = MOVE_ICONS[kind];
 				return (
 					<li key={kind}>
 						<Link
 							href={hrefForPage(target)}
-							aria-label={label}
+							aria-label={labels?.[kind] ?? DEFAULT_LABELS[kind]}
 							className={joinClasses(ITEM_CLASS, FOCUS_CLASS, IDLE_LINK_CLASS)}
 						>
 							<Icon aria-hidden className="size-4" />
