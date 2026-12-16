@@ -44,46 +44,58 @@ const TOAST_CLASS =
 
 const ToastContext = createContext<ToastContextValue | null>(null);
 
+interface ToastItemProps {
+	toast: ToastEntry;
+	onExpire: (id: number) => void;
+}
+
+const ToastItem = ({ toast, onExpire }: ToastItemProps) => {
+	const { id, message, tone } = toast;
+	const { icon: Icon, colorClass } = TONE_MARKS[tone];
+
+	useEffect(() => {
+		const timeout = setTimeout(() => {
+			onExpire(id);
+		}, TOAST_DURATION_MS);
+		return () => {
+			clearTimeout(timeout);
+		};
+	}, [id, onExpire]);
+
+	return (
+		<div className={joinClasses(TOAST_CLASS, FLOATING_CLASS)}>
+			<Icon aria-hidden className={joinClasses('size-4 shrink-0', colorClass)} />
+			{message}
+		</div>
+	);
+};
+
 export const ToastProvider = ({ children }: ToastProviderProps) => {
 	const [toasts, setToasts] = useState<ToastEntry[]>([]);
 	const nextIdRef = useRef(0);
-	const timeoutsRef = useRef(new Set<ReturnType<typeof setTimeout>>());
 
-	useEffect(() => {
-		const timeouts = timeoutsRef.current;
-		return () => {
-			for (const timeout of timeouts) {
-				clearTimeout(timeout);
-			}
-		};
+	const removeToast = useCallback((id: number) => {
+		setToasts((current) => current.filter((toast) => toast.id !== id));
 	}, []);
 
-	const show = useCallback((options: ToastOptions) => {
-		const id = nextIdRef.current;
-		nextIdRef.current += 1;
-		setToasts((current) => [...current, { ...options, id }]);
-		const timeout = setTimeout(() => {
-			timeoutsRef.current.delete(timeout);
-			setToasts((current) => current.filter((toast) => toast.id !== id));
-		}, TOAST_DURATION_MS);
-		timeoutsRef.current.add(timeout);
-	}, []);
-
-	const value = useMemo(() => ({ show }), [show]);
+	const value = useMemo(
+		() => ({
+			show: (options: ToastOptions) => {
+				const id = nextIdRef.current;
+				nextIdRef.current += 1;
+				setToasts((current) => [...current, { ...options, id }]);
+			},
+		}),
+		[],
+	);
 
 	return (
 		<ToastContext value={value}>
 			{children}
 			<div role="status" className="fixed right-4 bottom-4 z-50 flex flex-col gap-2">
-				{toasts.map(({ id, message, tone }) => {
-					const { icon: Icon, colorClass } = TONE_MARKS[tone];
-					return (
-						<div key={id} className={joinClasses(TOAST_CLASS, FLOATING_CLASS)}>
-							<Icon aria-hidden className={joinClasses('size-4 shrink-0', colorClass)} />
-							{message}
-						</div>
-					);
-				})}
+				{toasts.map((toast) => (
+					<ToastItem key={toast.id} toast={toast} onExpire={removeToast} />
+				))}
 			</div>
 		</ToastContext>
 	);

@@ -1,4 +1,5 @@
 import { act, cleanup, fireEvent, render, screen } from '@testing-library/react';
+import { Activity, useEffect } from 'react';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import type { ToastTone } from './Toast.js';
 import { ToastProvider, useToast } from './Toast.js';
@@ -19,6 +20,14 @@ const ShowButton = ({ tone = 'success' }: ShowButtonProps) => {
 			show
 		</button>
 	);
+};
+
+const ShowOnMount = () => {
+	const { show } = useToast();
+	useEffect(() => {
+		show({ message: 'Saved', tone: 'success' });
+	}, [show]);
+	return null;
 };
 
 beforeEach(() => {
@@ -81,5 +90,23 @@ describe('Toast', () => {
 		expect(vi.getTimerCount()).toBe(1);
 		unmount();
 		expect(vi.getTimerCount()).toBe(0);
+	});
+
+	it('removes a toast shown before its provider was hidden and shown again', () => {
+		const providerIn = (mode: 'hidden' | 'visible') => (
+			<Activity mode={mode}>
+				<ToastProvider>
+					<ShowOnMount />
+				</ToastProvider>
+			</Activity>
+		);
+		const { rerender } = render(providerIn('visible'));
+		rerender(providerIn('hidden'));
+		rerender(providerIn('visible'));
+		expect(screen.getByRole('status').textContent).toBe('SavedSaved');
+		act(() => {
+			vi.advanceTimersByTime(3500);
+		});
+		expect(screen.getByRole('status').textContent).toBe('');
 	});
 });
