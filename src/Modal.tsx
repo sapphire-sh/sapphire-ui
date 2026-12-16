@@ -1,7 +1,7 @@
 'use client';
 
 import type { ReactNode } from 'react';
-import { useEffect, useId, useRef } from 'react';
+import { useEffect, useId, useRef, useState } from 'react';
 import { FLOATING_CLASS } from './floatingClass.js';
 import { joinClasses } from './joinClasses.js';
 
@@ -17,11 +17,11 @@ const DIALOG_CLASS =
 
 export const Modal = ({ open, onClose, title, children }: ModalProps) => {
 	const dialogRef = useRef<HTMLDialogElement>(null);
-	const openRef = useRef(open);
+	const pressedBackdropRef = useRef(false);
+	const [closeCount, setCloseCount] = useState(0);
 	const titleId = useId();
 
 	useEffect(() => {
-		openRef.current = open;
 		const dialog = dialogRef.current;
 		if (dialog === null) {
 			return;
@@ -32,23 +32,31 @@ export const Modal = ({ open, onClose, title, children }: ModalProps) => {
 		if (!open && dialog.open) {
 			dialog.close();
 		}
-	}, [open]);
+	}, [open, closeCount]);
 
 	return (
 		<dialog
 			ref={dialogRef}
 			aria-labelledby={titleId}
 			onCancel={(event) => {
+				if (event.target !== event.currentTarget) {
+					return;
+				}
 				event.preventDefault();
 				onClose();
 			}}
-			onClose={() => {
-				if (openRef.current) {
-					onClose();
+			onClose={(event) => {
+				if (event.target !== event.currentTarget || !open || event.currentTarget.open) {
+					return;
 				}
+				setCloseCount((count) => count + 1);
+				onClose();
+			}}
+			onMouseDown={(event) => {
+				pressedBackdropRef.current = event.target === event.currentTarget;
 			}}
 			onClick={(event) => {
-				if (event.target === event.currentTarget) {
+				if (event.target === event.currentTarget && pressedBackdropRef.current) {
 					onClose();
 				}
 			}}
