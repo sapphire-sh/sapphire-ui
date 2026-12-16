@@ -23,6 +23,12 @@ The theme reads two font variables that the app fills with `next/font/google`:
 - `--font-noto-sans-kr`: `Noto_Sans_KR` loaded with `variable: '--font-noto-sans-kr'`
 - `--font-jetbrains-mono`: `JetBrains_Mono` loaded with `variable: '--font-jetbrains-mono'`
 
+The root layout applies the theme to `<body>`:
+
+```tsx
+<body className="bg-background font-sans text-foreground">
+```
+
 ## Next.js components
 
 `Nav` and `Pagination` import `next/link`, so they load from their own entries:
