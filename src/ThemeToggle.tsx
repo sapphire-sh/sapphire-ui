@@ -3,6 +3,7 @@
 import { Moon, Sun } from 'lucide-react';
 import { useSyncExternalStore } from 'react';
 import { Button } from './Button.js';
+import { THEME_STORAGE_KEY } from './themeScript.js';
 
 export type ColorScheme = 'light' | 'dark';
 
@@ -19,18 +20,36 @@ const subscribe = (onChange: () => void) => {
 	};
 };
 
+const readSystemScheme = (): ColorScheme => (window.matchMedia(DARK_QUERY).matches ? 'dark' : 'light');
+
 const getSnapshot = (): ColorScheme => {
 	const { theme } = document.documentElement.dataset;
-	if (theme === 'light' || theme === 'dark') {
-		return theme;
-	}
-	return window.matchMedia(DARK_QUERY).matches ? 'dark' : 'light';
+	return theme === 'light' || theme === 'dark' ? theme : readSystemScheme();
 };
 
 const getServerSnapshot = (): ColorScheme => 'light';
 
+const storeScheme = (scheme: ColorScheme | null) => {
+	try {
+		if (scheme === null) {
+			localStorage.removeItem(THEME_STORAGE_KEY);
+		} else {
+			localStorage.setItem(THEME_STORAGE_KEY, scheme);
+		}
+	} catch {
+		// Reading localStorage throws where the browser blocks site data.
+	}
+};
+
 const toggleScheme = () => {
-	document.documentElement.dataset.theme = getSnapshot() === 'dark' ? 'light' : 'dark';
+	const next = getSnapshot() === 'dark' ? 'light' : 'dark';
+	if (next === readSystemScheme()) {
+		delete document.documentElement.dataset.theme;
+		storeScheme(null);
+	} else {
+		document.documentElement.dataset.theme = next;
+		storeScheme(next);
+	}
 };
 
 export const ThemeToggle = () => {

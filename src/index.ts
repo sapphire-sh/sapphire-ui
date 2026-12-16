@@ -18,6 +18,7 @@ export type { PaginationTarget, PaginationTargetKind } from './paginationTargets
 export { LoadingBlock, Spinner } from './Spinner.js';
 export type { LoadingBlockProps } from './Spinner.js';
 export { CELL_CLASS, ROW_CLASS } from './tableClass.js';
+export { THEME_SCRIPT } from './themeScript.js';
 export { ThemeToggle } from './ThemeToggle.js';
 export type { ColorScheme } from './ThemeToggle.js';
 export { ToastProvider, useToast } from './Toast.js';

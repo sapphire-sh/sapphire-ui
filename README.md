@@ -29,6 +29,15 @@ The root layout applies the theme to `<body>`:
 <body className="bg-background font-sans text-foreground">
 ```
 
+`ThemeToggle` stores the picked scheme in `localStorage`. Run `THEME_SCRIPT` in the root layout so the stored scheme applies before the first paint:
+
+```tsx
+<html suppressHydrationWarning>
+  <head>
+    <script dangerouslySetInnerHTML={{ __html: THEME_SCRIPT }} />
+  </head>
+```
+
 ## Next.js components
 
 `Nav` and `Pagination` import `next/link`, so they load from their own entries:

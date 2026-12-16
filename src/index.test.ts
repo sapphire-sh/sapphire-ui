@@ -21,6 +21,7 @@ describe('index', () => {
 			'Modal',
 			'ROW_CLASS',
 			'Spinner',
+			'THEME_SCRIPT',
 			'ThemeToggle',
 			'ToastProvider',
 			'colorTokens',

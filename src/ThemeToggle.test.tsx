@@ -12,6 +12,7 @@ beforeEach(() => {
 
 afterEach(() => {
 	cleanup();
+	localStorage.clear();
 	delete document.documentElement.dataset.theme;
 });
 
@@ -22,12 +23,18 @@ describe('ThemeToggle', () => {
 		expect(document.documentElement.dataset.theme).toBe('dark');
 	});
 
-	it('sets data-theme back to light when pressed twice', () => {
+	it('follows the system scheme again when pressed twice', () => {
 		render(<ThemeToggle />);
 		const button = screen.getByRole('button', { name: 'Dark mode' });
 		fireEvent.click(button);
 		fireEvent.click(button);
-		expect(document.documentElement.dataset.theme).toBe('light');
+		expect([document.documentElement.dataset.theme, localStorage.getItem('theme')]).toEqual([undefined, null]);
+	});
+
+	it('stores the pressed scheme', () => {
+		render(<ThemeToggle />);
+		fireEvent.click(screen.getByRole('button', { name: 'Dark mode' }));
+		expect(localStorage.getItem('theme')).toBe('dark');
 	});
 
 	it('reflects the dark scheme in aria-pressed', async () => {
@@ -82,5 +89,15 @@ describe('ThemeToggle', () => {
 		render(<ThemeToggle />);
 		fireEvent.click(screen.getByRole('button', { name: 'Dark mode' }));
 		expect(document.documentElement.dataset.theme).toBe('light');
+	});
+
+	it('sets data-theme when localStorage throws', () => {
+		const storage = vi.spyOn(window, 'localStorage', 'get').mockImplementation(() => {
+			throw new DOMException('denied', 'SecurityError');
+		});
+		render(<ThemeToggle />);
+		fireEvent.click(screen.getByRole('button', { name: 'Dark mode' }));
+		storage.mockRestore();
+		expect(document.documentElement.dataset.theme).toBe('dark');
 	});
 });
