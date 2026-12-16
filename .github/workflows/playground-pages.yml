@@ -3,12 +3,23 @@ name: playground-pages
 on:
   push:
     branches: [main]
+    paths:
+      - src/**
+      - playground/**
+      - package.json
+      - package-lock.json
+      - tsconfig.json
+      - tsconfig.build.json
+      - .github/workflows/playground-pages.yml
   workflow_dispatch:
 
 permissions:
   contents: read
   pages: write
   id-token: write
+
+concurrency:
+  group: github-pages
 
 jobs:
   build:
@@ -27,8 +38,6 @@ jobs:
   deploy:
     needs: build
     runs-on: ubuntu-latest
-    concurrency:
-      group: github-pages
     environment:
       name: github-pages
       url: ${{ steps.deployment.outputs.page_url }}

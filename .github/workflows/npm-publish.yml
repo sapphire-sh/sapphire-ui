@@ -3,6 +3,14 @@ name: npm-publish
 on:
   push:
     branches: [main]
+    paths:
+      - src/**
+      - '!src/**/*.test.ts'
+      - '!src/**/*.test.tsx'
+      - package.json
+      - tsconfig.json
+      - tsconfig.build.json
+      - README.md
   pull_request:
   workflow_dispatch:
     inputs:
