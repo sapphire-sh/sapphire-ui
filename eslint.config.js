@@ -3,12 +3,7 @@ import { defineConfig, globalIgnores } from 'eslint/config';
 
 export default defineConfig(
 	...config,
-	globalIgnores([
-		'playground/.next/**',
-		'playground/out/**',
-		'playground/next-env.d.ts',
-		'playground/postcss.config.mjs',
-	]),
+	globalIgnores(['playground/.next/**', 'playground/out/**', 'playground/next-env.d.ts']),
 	{
 		rules: {
 			'@next/next/no-html-link-for-pages': 'off',

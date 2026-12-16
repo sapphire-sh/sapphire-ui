@@ -15,7 +15,7 @@ import {
 } from '../../lib/index.js';
 import { Pagination } from '../../lib/Pagination.js';
 
-type ProjectStatus = 'Active' | 'Archived';
+type ProjectStatus = keyof typeof STATUS_CLASS;
 
 type StatusFilter = 'All' | ProjectStatus;
 
@@ -39,7 +39,7 @@ const PROJECTS: readonly Project[] = [
 
 const STATUS_FILTERS: readonly StatusFilter[] = ['All', 'Active', 'Archived'];
 
-const STATUS_CLASS: Record<ProjectStatus, string> = {
+const STATUS_CLASS = {
 	Active: 'text-success',
 	Archived: 'text-muted',
 };

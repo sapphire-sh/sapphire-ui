@@ -4,10 +4,14 @@ import type { ReactNode } from 'react';
 import { THEME_SCRIPT, ThemeToggle, ToastProvider } from '../../lib/index.js';
 import { Nav } from '../../lib/Nav.js';
 import './globals.css';
-import { NAV_ITEMS } from './navItems';
 
 const notoSansKr = Noto_Sans_KR({ subsets: ['latin'], variable: '--font-noto-sans-kr' });
 const jetbrainsMono = JetBrains_Mono({ subsets: ['latin'], variable: '--font-jetbrains-mono' });
+
+const NAV_ITEMS = [
+	{ href: '/', label: 'Dashboard' },
+	{ href: '/tokens', label: 'Tokens' },
+];
 
 export const metadata: Metadata = {
 	title: '@sapphire-sh/ui',
