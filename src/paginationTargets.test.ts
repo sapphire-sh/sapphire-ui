@@ -33,4 +33,19 @@ describe('paginationTargets', () => {
 			{ kind: 'last', page: 8 },
 		]);
 	});
+
+	it('points back into the page range when page exceeds totalPages', () => {
+		expect(paginationTargets(14, 10)).toEqual([
+			{ kind: 'first', page: 1 },
+			{ kind: 'jumpBack', page: 4 },
+			{ kind: 'previous', page: 10 },
+			{ kind: 'page', page: 8 },
+			{ kind: 'page', page: 9 },
+			{ kind: 'page', page: 10 },
+		]);
+	});
+
+	it('returns no target when totalPages is 0', () => {
+		expect(paginationTargets(2, 0)).toEqual([]);
+	});
 });

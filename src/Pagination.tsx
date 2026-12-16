@@ -10,7 +10,7 @@ import { FOCUS_CLASS } from './focusClass.js';
 import { joinClasses } from './joinClasses.js';
 import { CURRENT_LINK_CLASS, IDLE_LINK_CLASS } from './linkClass.js';
 import type { PaginationTargetKind } from './paginationTargets.js';
-import { paginationTargets } from './paginationTargets.js';
+import { JUMP_PAGES, paginationTargets } from './paginationTargets.js';
 
 type MoveTargetKind = Exclude<PaginationTargetKind, 'page'>;
 
@@ -35,47 +35,54 @@ const MOVE_ICONS: Record<MoveTargetKind, LucideIcon> = {
 const DEFAULT_LABELS: PaginationLabels = {
 	navigation: 'Pagination',
 	first: 'First page',
-	jumpBack: 'Back 10 pages',
+	jumpBack: `Back ${JUMP_PAGES} pages`,
 	previous: 'Previous page',
 	next: 'Next page',
-	jumpForward: 'Forward 10 pages',
+	jumpForward: `Forward ${JUMP_PAGES} pages`,
 	last: 'Last page',
 };
 
 const ITEM_CLASS =
 	'flex h-8 min-w-8 items-center justify-center rounded-md px-2 text-sm tabular-nums transition-colors';
 
-export const Pagination = ({ page, totalPages, hrefForPage, labels }: PaginationProps) => (
-	<nav aria-label={labels?.navigation ?? DEFAULT_LABELS.navigation}>
-		<ul className="flex items-center gap-1">
-			{paginationTargets(page, totalPages).map(({ kind, page: target }) => {
-				if (kind === 'page') {
-					const isCurrent = target === page;
+export const Pagination = ({ page, totalPages, hrefForPage, labels }: PaginationProps) => {
+	const targets = paginationTargets(page, totalPages);
+	if (targets.length === 0) {
+		return null;
+	}
+
+	return (
+		<nav aria-label={labels?.navigation ?? DEFAULT_LABELS.navigation}>
+			<ul className="flex items-center gap-1">
+				{targets.map(({ kind, page: target }) => {
+					if (kind === 'page') {
+						const isCurrent = target === page;
+						return (
+							<li key={`page-${target}`}>
+								<Link
+									href={hrefForPage(target)}
+									aria-current={isCurrent ? 'page' : undefined}
+									className={joinClasses(ITEM_CLASS, FOCUS_CLASS, isCurrent ? CURRENT_LINK_CLASS : IDLE_LINK_CLASS)}
+								>
+									{target}
+								</Link>
+							</li>
+						);
+					}
+					const Icon = MOVE_ICONS[kind];
 					return (
-						<li key={`page-${target}`}>
+						<li key={kind}>
 							<Link
 								href={hrefForPage(target)}
-								aria-current={isCurrent ? 'page' : undefined}
-								className={joinClasses(ITEM_CLASS, FOCUS_CLASS, isCurrent ? CURRENT_LINK_CLASS : IDLE_LINK_CLASS)}
+								aria-label={labels?.[kind] ?? DEFAULT_LABELS[kind]}
+								className={joinClasses(ITEM_CLASS, FOCUS_CLASS, IDLE_LINK_CLASS)}
 							>
-								{target}
+								<Icon aria-hidden className="size-4" />
 							</Link>
 						</li>
 					);
-				}
-				const Icon = MOVE_ICONS[kind];
-				return (
-					<li key={kind}>
-						<Link
-							href={hrefForPage(target)}
-							aria-label={labels?.[kind] ?? DEFAULT_LABELS[kind]}
-							className={joinClasses(ITEM_CLASS, FOCUS_CLASS, IDLE_LINK_CLASS)}
-						>
-							<Icon aria-hidden className="size-4" />
-						</Link>
-					</li>
-				);
-			})}
-		</ul>
-	</nav>
-);
+				})}
+			</ul>
+		</nav>
+	);
+};

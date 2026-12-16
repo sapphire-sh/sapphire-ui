@@ -40,6 +40,11 @@ describe('Pagination', () => {
 		).toEqual(['First page', 'Back 10 pages', 'Newer posts', 'Next page', 'Forward 10 pages', 'Last page']);
 	});
 
+	it('renders nothing when totalPages is 0', () => {
+		const { container } = render(<Pagination page={1} totalPages={0} hrefForPage={(page) => `/posts?page=${page}`} />);
+		expect(container.innerHTML).toBe('');
+	});
+
 	it('joins the current or idle class onto the item class', () => {
 		render(<Pagination page={15} totalPages={30} hrefForPage={(page) => `/posts?page=${page}`} />);
 		expect(screen.getByRole('link', { name: '15' }).className).toBe(
