@@ -4,6 +4,7 @@ import ChevronDown from 'lucide-react/icons/chevron-down';
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
 import type { ReactNode } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { FLOATING_CLASS } from './floatingClass.js';
 import { FOCUS_CLASS } from './focusClass.js';
 import { joinClasses } from './joinClasses.js';
@@ -24,7 +25,8 @@ export interface NavProps {
 
 const LINK_CLASS = 'flex min-h-8 items-center gap-1 rounded-md px-2.5 text-sm transition-colors';
 const MENU_CLASS =
-	'invisible absolute top-full left-0 z-10 mt-1 min-w-40 rounded-[0.625rem] p-1 before:absolute before:inset-x-0 before:-top-1 before:h-1 group-focus-within:visible group-hover:visible';
+	'invisible absolute top-full left-0 z-10 mt-1 min-w-40 rounded-[0.625rem] p-1 before:absolute before:inset-x-0 before:-top-1 before:h-1';
+const OPEN_MENU_CLASS = 'group-focus-within:visible group-hover:visible';
 
 const flattenNavItems = (items: readonly NavItem[]): NavItem[] =>
 	items.flatMap((item) => [item, ...flattenNavItems(item.children ?? [])]);
@@ -32,6 +34,27 @@ const flattenNavItems = (items: readonly NavItem[]): NavItem[] =>
 export const Nav = ({ brand, items, actions }: NavProps) => {
 	const pathname = usePathname();
 	const current = currentNavHref(pathname, flattenNavItems(items));
+	const listRef = useRef<HTMLUListElement>(null);
+	const [menusDismissed, setMenusDismissed] = useState(false);
+
+	useEffect(() => {
+		const dismissMenus = (event: KeyboardEvent) => {
+			if (event.key !== 'Escape') {
+				return;
+			}
+			// Focusing the parent link runs onFocus of its item, which restores the menus, so they are dismissed after it.
+			listRef.current?.querySelector<HTMLAnchorElement>(':scope > li:focus-within > a')?.focus();
+			setMenusDismissed(true);
+		};
+		document.addEventListener('keydown', dismissMenus);
+		return () => {
+			document.removeEventListener('keydown', dismissMenus);
+		};
+	}, []);
+
+	const restoreMenus = () => {
+		setMenusDismissed(false);
+	};
 
 	const renderLink = (item: NavItem) => {
 		const isCurrent = item.href === current;
@@ -50,12 +73,12 @@ export const Nav = ({ brand, items, actions }: NavProps) => {
 	return (
 		<nav className="flex items-center gap-4 border-b border-border bg-surface px-4 py-2">
 			<span className="font-semibold text-foreground">{brand}</span>
-			<ul className="flex items-center gap-1">
+			<ul ref={listRef} className="flex items-center gap-1">
 				{items.map((item) => (
-					<li key={item.href} className="group relative">
+					<li key={item.href} onPointerEnter={restoreMenus} onFocus={restoreMenus} className="group relative">
 						{renderLink(item)}
 						{item.children !== undefined && (
-							<ul className={joinClasses(MENU_CLASS, FLOATING_CLASS)}>
+							<ul className={joinClasses(MENU_CLASS, !menusDismissed && OPEN_MENU_CLASS, FLOATING_CLASS)}>
 								{item.children.map((child) => (
 									<li key={child.href}>{renderLink(child)}</li>
 								))}

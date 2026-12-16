@@ -1,10 +1,24 @@
-import { cleanup, render, screen } from '@testing-library/react';
+import { cleanup, fireEvent, render, screen } from '@testing-library/react';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { Nav } from './Nav.js';
 
 vi.mock('next/navigation', () => ({ usePathname: () => '/posts/42' }));
 
 afterEach(cleanup);
+
+const renderMenu = () => {
+	render(
+		<Nav
+			brand="sapphire"
+			items={[{ href: '/posts', label: 'Posts', children: [{ href: '/posts/drafts', label: 'Drafts' }] }]}
+		/>,
+	);
+	const [item] = screen.getAllByRole('listitem');
+	const [, menu] = screen.getAllByRole('list');
+	return { item, menu };
+};
+
+const visibleClasses = (menu: HTMLElement) => [...menu.classList].filter((name) => name.endsWith(':visible'));
 
 describe('Nav', () => {
 	it('marks the current item with aria-current page', () => {
@@ -62,5 +76,31 @@ describe('Nav', () => {
 		expect(screen.getByRole('link', { name: 'Home' }).className).toBe(
 			'flex min-h-8 items-center gap-1 rounded-md px-2.5 text-sm transition-colors outline-offset-2 focus-visible:outline-2 focus-visible:outline-accent text-muted hover:bg-raised hover:text-foreground',
 		);
+	});
+
+	it('closes the menu on Escape and opens it again on focus', () => {
+		const { menu } = renderMenu();
+		expect(visibleClasses(menu)).toEqual(['group-focus-within:visible', 'group-hover:visible']);
+		fireEvent.keyDown(document.body, { key: 'Escape' });
+		expect(visibleClasses(menu)).toEqual([]);
+		fireEvent.focus(screen.getByRole('link', { name: 'Posts' }));
+		expect(visibleClasses(menu)).toEqual(['group-focus-within:visible', 'group-hover:visible']);
+	});
+
+	it('opens the menu again when the pointer enters its item', () => {
+		const { item, menu } = renderMenu();
+		fireEvent.keyDown(document.body, { key: 'Escape' });
+		expect(visibleClasses(menu)).toEqual([]);
+		fireEvent.pointerEnter(item);
+		expect(visibleClasses(menu)).toEqual(['group-focus-within:visible', 'group-hover:visible']);
+	});
+
+	it('moves focus to the parent link and closes the menu on Escape', () => {
+		const { menu } = renderMenu();
+		const child = screen.getByRole('link', { name: 'Drafts' });
+		child.focus();
+		fireEvent.keyDown(child, { key: 'Escape' });
+		expect(document.activeElement).toBe(screen.getByRole('link', { name: 'Posts' }));
+		expect(visibleClasses(menu)).toEqual([]);
 	});
 });
