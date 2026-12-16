@@ -60,6 +60,27 @@ describe('Nav', () => {
 		]);
 	});
 
+	it('draws a menu only for an item holding children', () => {
+		render(
+			<Nav
+				brand="sapphire"
+				items={[
+					{ href: '/', label: 'Home', children: [] },
+					{ href: '/posts', label: 'Posts', children: [{ href: '/posts/42', label: 'Latest' }] },
+				]}
+			/>,
+		);
+		const items = screen.getAllByRole('listitem');
+		expect(
+			items.map((item) => [item.textContent, item.querySelectorAll('ul').length, item.querySelectorAll('svg').length]),
+		).toEqual([
+			['Home', 0, 0],
+			['PostsLatest', 1, 1],
+			['Latest', 0, 0],
+		]);
+		expect(screen.getByRole('link', { name: 'Latest' }).getAttribute('aria-current')).toBe('page');
+	});
+
 	it('joins the current or idle link class onto the link class', () => {
 		render(
 			<Nav

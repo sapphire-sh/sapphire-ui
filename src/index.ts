@@ -9,7 +9,7 @@ export type { EmptyStateProps } from './EmptyState.js';
 export { FIELD_CLASS } from './fieldClass.js';
 export { Modal } from './Modal.js';
 export type { ModalProps } from './Modal.js';
-export type { NavItem, NavProps } from './Nav.js';
+export type { NavItem, NavLink, NavProps } from './Nav.js';
 export { currentNavHref } from './navHref.js';
 export type { NavHrefItem } from './navHref.js';
 export type { PaginationLabels, PaginationProps } from './Pagination.js';

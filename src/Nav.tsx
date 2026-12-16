@@ -11,10 +11,13 @@ import { joinClasses } from './joinClasses.js';
 import { CURRENT_LINK_CLASS, IDLE_LINK_CLASS } from './linkClass.js';
 import { currentNavHref } from './navHref.js';
 
-export interface NavItem {
+export interface NavLink {
 	href: string;
 	label: string;
-	children?: readonly NavItem[];
+}
+
+export interface NavItem extends NavLink {
+	children?: readonly NavLink[];
 }
 
 export interface NavProps {
@@ -28,8 +31,8 @@ const MENU_CLASS =
 	'invisible absolute top-full left-0 z-10 mt-1 min-w-40 rounded-[0.625rem] p-1 before:absolute before:inset-x-0 before:-top-1 before:h-1';
 const OPEN_MENU_CLASS = 'group-focus-within:visible group-hover:visible';
 
-const flattenNavItems = (items: readonly NavItem[]): NavItem[] =>
-	items.flatMap((item) => [item, ...flattenNavItems(item.children ?? [])]);
+const flattenNavItems = (items: readonly NavItem[]): NavLink[] =>
+	items.flatMap((item) => [item, ...(item.children ?? [])]);
 
 export const Nav = ({ brand, items, actions }: NavProps) => {
 	const pathname = usePathname();
@@ -65,7 +68,7 @@ export const Nav = ({ brand, items, actions }: NavProps) => {
 				className={joinClasses(LINK_CLASS, FOCUS_CLASS, isCurrent ? CURRENT_LINK_CLASS : IDLE_LINK_CLASS)}
 			>
 				{item.label}
-				{item.children !== undefined && <ChevronDown aria-hidden className="size-3.5" />}
+				{item.children !== undefined && item.children.length > 0 && <ChevronDown aria-hidden className="size-3.5" />}
 			</Link>
 		);
 	};
@@ -77,7 +80,7 @@ export const Nav = ({ brand, items, actions }: NavProps) => {
 				{items.map((item) => (
 					<li key={item.href} onPointerEnter={restoreMenus} onFocus={restoreMenus} className="group relative">
 						{renderLink(item)}
-						{item.children !== undefined && (
+						{item.children !== undefined && item.children.length > 0 && (
 							<ul className={joinClasses(MENU_CLASS, !menusDismissed && OPEN_MENU_CLASS, FLOATING_CLASS)}>
 								{item.children.map((child) => (
 									<li key={child.href}>{renderLink(child)}</li>
