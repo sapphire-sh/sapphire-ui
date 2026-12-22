@@ -6,6 +6,7 @@ vi.mock('lucide-react', () => {
 
 describe('lucide imports', () => {
 	it.each([
+		['Modal', async () => import('./Modal.js')],
 		['Nav', async () => import('./Nav.js')],
 		['Pagination', async () => import('./Pagination.js')],
 		['ThemeToggle', async () => import('./ThemeToggle.js')],

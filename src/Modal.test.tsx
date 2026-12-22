@@ -140,6 +140,36 @@ describe('Modal', () => {
 		expect(onClose).toHaveBeenCalledTimes(1);
 	});
 
+	it('calls onClose when the close button is clicked', () => {
+		const onClose = vi.fn();
+		render(
+			<Modal open onClose={onClose} title="Settings">
+				body
+			</Modal>,
+		);
+		fireEvent.click(screen.getByRole('button', { hidden: true, name: 'Close' }));
+		expect(onClose).toHaveBeenCalledTimes(1);
+	});
+
+	it('names the close button with closeLabel', () => {
+		render(
+			<Modal open onClose={vi.fn()} title="Settings" closeLabel="닫기">
+				body
+			</Modal>,
+		);
+		expect(screen.getByRole('button', { hidden: true }).getAttribute('aria-label')).toBe('닫기');
+	});
+
+	it('places the close button after its children', () => {
+		render(
+			<Modal open onClose={vi.fn()} title="Settings">
+				<button type="button">Save</button>
+			</Modal>,
+		);
+		const buttons = screen.getAllByRole('button', { hidden: true });
+		expect(buttons.map((button) => button.getAttribute('aria-label') ?? button.textContent)).toEqual(['Save', 'Close']);
+	});
+
 	it('centers the dialog over a black backdrop', () => {
 		render(
 			<Modal open onClose={vi.fn()} title="Settings">

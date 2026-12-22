@@ -1,7 +1,9 @@
 'use client';
 
+import X from 'lucide-react/icons/x';
 import type { ReactNode } from 'react';
 import { useEffect, useId, useRef, useState } from 'react';
+import { Button } from './Button.js';
 import { FLOATING_CLASS } from './floatingClass.js';
 import { joinClasses } from './joinClasses.js';
 
@@ -9,13 +11,14 @@ export interface ModalProps {
 	open: boolean;
 	onClose: () => void;
 	title: string;
+	closeLabel?: string;
 	children: ReactNode;
 }
 
 const DIALOG_CLASS =
 	'm-auto min-w-[min(20rem,calc(100%-2rem))] rounded-xl p-0 transition-[opacity,translate] duration-200 backdrop:bg-black/50 starting:open:opacity-0 motion-safe:starting:open:translate-y-2';
 
-export const Modal = ({ open, onClose, title, children }: ModalProps) => {
+export const Modal = ({ open, onClose, title, closeLabel = 'Close', children }: ModalProps) => {
 	const dialogRef = useRef<HTMLDialogElement>(null);
 	const pressedBackdropRef = useRef(false);
 	const [closeCount, setCloseCount] = useState(0);
@@ -62,11 +65,14 @@ export const Modal = ({ open, onClose, title, children }: ModalProps) => {
 			}}
 			className={joinClasses(DIALOG_CLASS, FLOATING_CLASS)}
 		>
-			<div className="p-5">
-				<h2 id={titleId} className="mb-3 text-base font-semibold">
+			<div className="relative p-5">
+				<h2 id={titleId} className="mb-3 pr-8 text-base font-semibold">
 					{title}
 				</h2>
 				{children}
+				<Button variant="ghost" className="absolute top-4 right-4 w-8 px-0!" aria-label={closeLabel} onClick={onClose}>
+					<X aria-hidden className="size-4" />
+				</Button>
 			</div>
 		</dialog>
 	);
